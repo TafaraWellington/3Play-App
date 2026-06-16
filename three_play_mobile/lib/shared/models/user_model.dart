@@ -1,8 +1,3 @@
-import 'package:json_annotation/json_annotation.dart';
-
-part 'user_model.g.dart';
-
-@JsonSerializable()
 class UserModel {
   final String id;
   final String? name;
@@ -20,6 +15,23 @@ class UserModel {
     required this.subscription,
   });
 
-  factory UserModel.fromJson(Map<String, dynamic> json) => _$UserModelFromJson(json);
-  Map<String, dynamic> toJson() => _$UserModelToJson(this);
+  factory UserModel.fromJson(Map<String, dynamic> json) {
+    return UserModel(
+      id: json['id'] as String,
+      name: json['name'] as String?,
+      email: json['email'] as String?,
+      image: json['image'] as String?,
+      role: (json['role'] as String?) ?? 'SINGLE',
+      subscription: (json['subscription'] as String?) ?? 'FREE',
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'email': email,
+    'image': image,
+    'role': role,
+    'subscription': subscription,
+  };
 }

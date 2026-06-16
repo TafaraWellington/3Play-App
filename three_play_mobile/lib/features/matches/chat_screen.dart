@@ -1,51 +1,70 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/models/message_model.dart';
 import '../../../shared/models/profile_model.dart';
 import '../../../core/theme/app_colors.dart';
+import '../profile/profile_service.dart';
+import 'message_service.dart';
 
-class ChatScreen extends StatefulWidget {
+class ChatScreen extends ConsumerStatefulWidget {
+  final String matchId;
   final ProfileModel otherProfile;
 
-  const ChatScreen({super.key, required this.otherProfile});
+  const ChatScreen({
+    super.key,
+    required this.matchId,
+    required this.otherProfile,
+  });
 
   @override
-  State<ChatScreen> createState() => _ChatScreenState();
+  ConsumerState<ChatScreen> createState() => _ChatScreenState();
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class _ChatScreenState extends ConsumerState<ChatScreen> {
   final TextEditingController _messageController = TextEditingController();
-  final List<MessageModel> _messages = [
-    MessageModel(
-      id: '1',
-      content: 'Hey! How are you?',
-      createdAt: DateTime.now().subtract(const Duration(minutes: 5)),
-      senderId: 'other',
-      matchId: 'm1',
-    ),
-    MessageModel(
-      id: '2',
-      content: 'I saw your profile and loved your bio!',
-      createdAt: DateTime.now().subtract(const Duration(minutes: 4)),
-      senderId: 'other',
-      matchId: 'm1',
-    ),
-  ];
+  final ScrollController _scrollController = ScrollController();
+  String? _myProfileId;
 
-  void _sendMessage() {
-    if (_messageController.text.trim().isEmpty) return;
-    
-    setState(() {
-      _messages.add(
-        MessageModel(
-          id: DateTime.now().toString(),
-          content: _messageController.text,
-          createdAt: DateTime.now(),
-          senderId: 'me',
-          matchId: 'm1',
-        ),
-      );
-    });
+  @override
+  void initState() {
+    super.initState();
+    _loadMyProfile();
+  }
+
+  Future<void> _loadMyProfile() async {
+    final profile = await ref.read(profileServiceProvider).getMyProfile();
+    if (mounted) setState(() => _myProfileId = profile?.id);
+  }
+
+  void _sendMessage() async {
+    final text = _messageController.text.trim();
+    if (text.isEmpty || _myProfileId == null) return;
     _messageController.clear();
+    await ref.read(messageServiceProvider).sendMessage(
+      matchId: widget.matchId,
+      senderProfileId: _myProfileId!,
+      content: text,
+    );
+    _scrollToBottom();
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -55,10 +74,17 @@ class _ChatScreenState extends State<ChatScreen> {
         title: Row(
           children: [
             CircleAvatar(
-              backgroundImage: NetworkImage(widget.otherProfile.photos![0]),
-              radius: 16,
+              radius: 18,
+              backgroundColor: AppColors.surface,
+              backgroundImage:
+                  (widget.otherProfile.photos?.isNotEmpty ?? false)
+                      ? NetworkImage(widget.otherProfile.photos![0])
+                      : null,
+              child: (widget.otherProfile.photos?.isEmpty ?? true)
+                  ? const Icon(Icons.person, size: 18, color: Colors.white54)
+                  : null,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Text(widget.otherProfile.displayName),
           ],
         ),
@@ -66,14 +92,44 @@ class _ChatScreenState extends State<ChatScreen> {
       body: Column(
         children: [
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              reverse: true,
-              itemCount: _messages.length,
-              itemBuilder: (context, index) {
-                final message = _messages[_messages.length - 1 - index];
-                final isMe = message.senderId == 'me';
-                return _ChatBubble(message: message, isMe: isMe);
+            child: StreamBuilder<List<MessageModel>>(
+              stream: ref
+                  .read(messageServiceProvider)
+                  .messagesStream(widget.matchId),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final messages = snapshot.data ?? [];
+                if (messages.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.chat_bubble_outline,
+                            size: 48, color: Colors.white24),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Start the conversation with\n${widget.otherProfile.displayName}!',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white54),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                WidgetsBinding.instance
+                    .addPostFrameCallback((_) => _scrollToBottom());
+                return ListView.builder(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.all(16),
+                  itemCount: messages.length,
+                  itemBuilder: (context, index) {
+                    final msg = messages[index];
+                    final isMe = msg.senderId == _myProfileId;
+                    return _ChatBubble(message: msg, isMe: isMe);
+                  },
+                );
               },
             ),
           ),
@@ -85,10 +141,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _buildInput() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        border: Border(top: BorderSide(color: Colors.white10)),
+        border: const Border(top: BorderSide(color: Colors.white10)),
       ),
       child: SafeArea(
         child: Row(
@@ -99,12 +155,16 @@ class _ChatScreenState extends State<ChatScreen> {
                 decoration: const InputDecoration(
                   hintText: 'Type a message...',
                   border: InputBorder.none,
+                  contentPadding:
+                      EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 ),
                 maxLines: null,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => _sendMessage(),
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.send, color: AppColors.primary),
+              icon: const Icon(Icons.send_rounded, color: AppColors.primary),
               onPressed: _sendMessage,
             ),
           ],
@@ -132,14 +192,24 @@ class _ChatBubble extends StatelessWidget {
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(20),
             topRight: const Radius.circular(20),
-            bottomLeft: Radius.circular(isMe ? 20 : 0),
-            bottomRight: Radius.circular(isMe ? 0 : 20),
+            bottomLeft: Radius.circular(isMe ? 20 : 4),
+            bottomRight: Radius.circular(isMe ? 4 : 20),
           ),
+          boxShadow: isMe
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.25),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
         ),
-        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.7),
+        constraints:
+            BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.72),
         child: Text(
           message.content,
-          style: const TextStyle(color: Colors.white),
+          style: const TextStyle(color: Colors.white, fontSize: 15),
         ),
       ),
     );

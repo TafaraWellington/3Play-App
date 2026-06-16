@@ -1,43 +1,45 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../core/network/dio_client.dart';
-import '../../shared/models/user_model.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../core/supabase_client.dart';
 
-final authServiceProvider = Provider((ref) => AuthService(
-      ref.watch(dioProvider),
-      const FlutterSecureStorage(),
-    ));
+final authServiceProvider = Provider((ref) => AuthService());
 
 class AuthService {
-  final Dio _dio;
-  final FlutterSecureStorage _storage;
-
-  AuthService(this._dio, this._storage);
-
-  Future<UserModel?> login(String email, String password) async {
+  /// Sign in with email & password. Returns the session user on success, null on failure.
+  Future<User?> login(String email, String password) async {
     try {
-      final response = await _dio.post('/auth/login', data: {
-        'email': email,
-        'password': password,
-      });
-
-      if (response.statusCode == 200) {
-        final token = response.data['token'];
-        await _storage.write(key: 'auth_token', value: token);
-        return UserModel.fromJson(response.data['user']);
-      }
+      final response = await supabase.auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
+      return response.user;
+    } on AuthException catch (e) {
+      throw Exception(e.message);
     } catch (e) {
-      print('Login error: $e');
+      throw Exception('An unexpected error occurred. Please try again.');
     }
-    return null;
   }
 
-  Future<void> logout() async {
-    await _storage.delete(key: 'auth_token');
+  /// Create a new account. Returns the new user on success.
+  Future<User?> signUp(String email, String password) async {
+    try {
+      final response = await supabase.auth.signUp(
+        email: email,
+        password: password,
+      );
+      return response.user;
+    } on AuthException catch (e) {
+      throw Exception(e.message);
+    } catch (e) {
+      throw Exception('An unexpected error occurred. Please try again.');
+    }
   }
 
-  Future<String?> getToken() async {
-    return await _storage.read(key: 'auth_token');
+  Future<void> signOut() async {
+    await supabase.auth.signOut();
   }
+
+  User? get currentUser => supabase.auth.currentUser;
+
+  Stream<AuthState> get authStateChanges => supabase.auth.onAuthStateChange;
 }

@@ -1,8 +1,3 @@
-import 'package:json_annotation/json_annotation.dart';
-
-part 'message_model.g.dart';
-
-@JsonSerializable()
 class MessageModel {
   final String id;
   final String content;
@@ -18,6 +13,21 @@ class MessageModel {
     required this.matchId,
   });
 
-  factory MessageModel.fromJson(Map<String, dynamic> json) => _$MessageModelFromJson(json);
-  Map<String, dynamic> toJson() => _$MessageModelToJson(this);
+  factory MessageModel.fromJson(Map<String, dynamic> json) {
+    return MessageModel(
+      id: json['id'] as String,
+      content: json['content'] as String,
+      createdAt: DateTime.parse(json['created_at'] ?? json['createdAt'] as String),
+      senderId: (json['sender_id'] ?? json['senderId']) as String,
+      matchId: (json['match_id'] ?? json['matchId']) as String,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'content': content,
+    'created_at': createdAt.toIso8601String(),
+    'sender_id': senderId,
+    'match_id': matchId,
+  };
 }

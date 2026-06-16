@@ -220,7 +220,7 @@ class _RoleCard extends StatelessWidget {
             color: isSelected ? AppColors.primary : Colors.white10,
             width: 2,
           ),
-          color: isSelected ? AppColors.primary.withOpacity(0.1) : AppColors.surface,
+          color: isSelected ? AppColors.primary.withValues(alpha: 0.1) : AppColors.surface,
         ),
         child: Row(
           children: [

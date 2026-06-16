@@ -1,15 +1,11 @@
-import 'package:json_annotation/json_annotation.dart';
 import 'profile_model.dart';
 
-part 'match_model.g.dart';
-
-@JsonSerializable()
 class MatchModel {
   final String id;
   final String profile1Id;
   final String profile2Id;
   final DateTime createdAt;
-  final ProfileModel? otherProfile; // Added for UI convenience
+  final ProfileModel? otherProfile;
 
   MatchModel({
     required this.id,
@@ -19,6 +15,20 @@ class MatchModel {
     this.otherProfile,
   });
 
-  factory MatchModel.fromJson(Map<String, dynamic> json) => _$MatchModelFromJson(json);
-  Map<String, dynamic> toJson() => _$MatchModelToJson(this);
+  factory MatchModel.fromJson(Map<String, dynamic> json, {ProfileModel? otherProfile}) {
+    return MatchModel(
+      id: json['id'] as String,
+      profile1Id: (json['profile1_id'] ?? json['profile1Id']) as String,
+      profile2Id: (json['profile2_id'] ?? json['profile2Id']) as String,
+      createdAt: DateTime.parse(json['created_at'] ?? json['createdAt'] as String),
+      otherProfile: otherProfile,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'profile1_id': profile1Id,
+    'profile2_id': profile2Id,
+    'created_at': createdAt.toIso8601String(),
+  };
 }
