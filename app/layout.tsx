@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import BottomNav from "@/components/BottomNav";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "3play | Premier Dating for Couples & Singles in SA",
-  description: "Experience ethical non-monogamy and polyamory in South Africa. Premium dating club for couples and singles.",
+  title: "3way | Match & Meet",
+  description: "Dating club for couples and singles.",
 };
 
 export default function RootLayout({
@@ -15,9 +16,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.className} antialiased bg-[var(--color-background)] text-white`}>
-        {children}
+    <html lang="en">
+      <body className={`${inter.className} antialiased bg-gray-100 text-[var(--color-foreground)]`}>
+        <div className="mx-auto max-w-md bg-[var(--color-background)] min-h-screen relative shadow-2xl overflow-x-hidden flex flex-col pb-16">
+          {children}
+          <BottomNav />
+        </div>
       </body>
     </html>
   );

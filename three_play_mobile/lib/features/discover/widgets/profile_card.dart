@@ -9,81 +9,109 @@ class ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        image: profile.photos != null && profile.photos!.isNotEmpty
-            ? DecorationImage(
-                image: NetworkImage(profile.photos![0]),
-                fit: BoxFit.cover,
-              )
-            : null,
-        color: AppColors.surface,
+    final hasPhoto = profile.photos != null && profile.photos!.isNotEmpty;
+
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.transparent,
-              Colors.black.withValues(alpha: 0.8),
-            ],
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          // Profile Photo
+          Positioned.fill(
+            child: hasPhoto
+                ? Image.network(
+                    profile.photos![0],
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) =>
+                        Container(color: AppColors.surfaceLight),
+                  )
+                : Container(
+                    color: AppColors.surfaceLight,
+                    child: const Icon(Icons.person, size: 48, color: Colors.black26),
+                  ),
           ),
-        ),
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '${profile.displayName}${profile.age != null ? ', ${profile.age}' : ''}',
-              style: const TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+
+          // Bottom Gradient Overlay
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withValues(alpha: 0.1),
+                    Colors.black.withValues(alpha: 0.7),
+                  ],
+                ),
               ),
             ),
-            if (profile.location != null)
-              Row(
-                children: [
-                  const Icon(Icons.location_on, size: 16, color: Colors.white70),
-                  const SizedBox(width: 4),
-                  Text(
-                    profile.location!,
-                    style: const TextStyle(color: Colors.white70),
-                  ),
-                ],
-              ),
-            const SizedBox(height: 8),
-            if (profile.bio != null)
-              Text(
-                profile.bio!,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white),
-              ),
-            const SizedBox(height: 12),
-            if (profile.lookingFor != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
-                ),
-                child: Text(
-                  profile.lookingFor!,
+          ),
+
+          // Details & Say Hi button
+          Positioned(
+            bottom: 12,
+            left: 12,
+            right: 12,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${profile.displayName}${profile.age != null ? ', ${profile.age}' : ''}',
                   style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.primary,
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Icon(
+                      profile.role == 'COUPLE' ? Icons.people : Icons.person,
+                      size: 12,
+                      color: Colors.white70,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      profile.location ?? 'Nearby',
+                      style: const TextStyle(color: Colors.white70, fontSize: 11),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  height: 32,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      // Tap to say hi
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: const Text(
+                      'Say hi 👋',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ),
-              ),
-          ],
-        ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

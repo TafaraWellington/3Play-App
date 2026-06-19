@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --color-primary: #ff3366;
-  --color-primary-hover: #e62e5c;
+  --color-primary: #ff4b6b;
+  --color-primary-hover: #e63e5b;
   --color-secondary: #7b2cbf;
-  --color-background: #050505;
-  --color-surface: #121212;
-  --color-surface-light: #1e1e1e;
-  --color-foreground: #f3f4f6;
-  --color-muted: #9ca3af;
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-light: #f3f4f6;
+  --color-foreground: #111827;
+  --color-muted: #6b7280;
   --color-accent: #f59e0b;
 }
 
@@ -28,21 +28,6 @@
 }
 
 @layer utilities {
-  .glass {
-    background: rgba(18, 18, 18, 0.6);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
-  
-  .glass-card {
-    background: rgba(30, 30, 30, 0.5);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-  }
-
   .text-gradient {
     background: linear-gradient(to right, var(--color-primary), var(--color-secondary));
     -webkit-background-clip: text;

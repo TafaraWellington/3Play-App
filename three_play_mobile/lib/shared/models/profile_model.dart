@@ -9,6 +9,10 @@ class ProfileModel {
   final String? lookingFor;
   final List<String>? photos;
   final String? role;
+  final bool isVerified;
+  final List<String> interests;
+  final Map<String, dynamic> basics;
+  final Map<String, dynamic>? spotifyAnthem;
 
   ProfileModel({
     required this.id,
@@ -21,15 +25,36 @@ class ProfileModel {
     this.lookingFor,
     this.photos,
     this.role,
+    this.isVerified = false,
+    this.interests = const [],
+    this.basics = const {},
+    this.spotifyAnthem,
   });
 
   /// Parses both camelCase (legacy) and snake_case (Supabase) JSON.
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
-    // photos can come as List<dynamic> or List<String>
     List<String>? photos;
     final rawPhotos = json['photos'];
     if (rawPhotos != null) {
       photos = List<String>.from(rawPhotos as List);
+    }
+
+    List<String> interests = [];
+    final rawInterests = json['interests'];
+    if (rawInterests != null) {
+      interests = List<String>.from(rawInterests as List);
+    }
+
+    Map<String, dynamic> basicsMap = {};
+    final rawBasics = json['basics'];
+    if (rawBasics is Map) {
+      basicsMap = Map<String, dynamic>.from(rawBasics);
+    }
+
+    Map<String, dynamic>? spotifyMap;
+    final rawSpotify = json['spotify_anthem'];
+    if (rawSpotify is Map) {
+      spotifyMap = Map<String, dynamic>.from(rawSpotify);
     }
 
     return ProfileModel(
@@ -43,6 +68,10 @@ class ProfileModel {
       lookingFor: (json['looking_for'] ?? json['lookingFor']) as String?,
       photos: photos,
       role: json['role'] as String?,
+      isVerified: (json['is_verified'] ?? json['isVerified']) as bool? ?? false,
+      interests: interests,
+      basics: basicsMap,
+      spotifyAnthem: spotifyMap,
     );
   }
 
@@ -57,5 +86,9 @@ class ProfileModel {
     'looking_for': lookingFor,
     'photos': photos,
     'role': role,
+    'is_verified': isVerified,
+    'interests': interests,
+    'basics': basics,
+    'spotify_anthem': spotifyAnthem,
   };
 }

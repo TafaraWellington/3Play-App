@@ -30,21 +30,36 @@ class ProfileService {
     String? location,
     String? lookingFor,
     String? role,
+    int? age,
+    List<String>? photos,
+    bool? isVerified,
+    List<String>? interests,
+    Map<String, dynamic>? basics,
+    Map<String, dynamic>? spotifyAnthem,
   }) async {
     final userId = supabase.auth.currentUser?.id;
     if (userId == null) return null;
     try {
+      final Map<String, dynamic> payload = {
+        'user_id': userId,
+        'display_name': displayName,
+        'bio': bio,
+        'location': location,
+        'looking_for': lookingFor,
+        'role': role ?? 'SINGLE',
+        'updated_at': DateTime.now().toIso8601String(),
+      };
+
+      if (age != null) payload['age'] = age;
+      if (photos != null) payload['photos'] = photos;
+      if (isVerified != null) payload['is_verified'] = isVerified;
+      if (interests != null) payload['interests'] = interests;
+      if (basics != null) payload['basics'] = basics;
+      if (spotifyAnthem != null) payload['spotify_anthem'] = spotifyAnthem;
+
       final data = await supabase
           .from('profiles')
-          .upsert({
-            'user_id': userId,
-            'display_name': displayName,
-            'bio': bio,
-            'location': location,
-            'looking_for': lookingFor,
-            'role': role ?? 'SINGLE',
-            'updated_at': DateTime.now().toIso8601String(),
-          })
+          .upsert(payload)
           .select()
           .single();
       return ProfileModel.fromJson(data);
@@ -53,6 +68,7 @@ class ProfileService {
       return null;
     }
   }
+
 
   /// Returns profiles this user has NOT yet swiped on, excluding themselves.
   Future<List<ProfileModel>> getDiscoverProfiles() async {

@@ -10,6 +10,8 @@ import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/matches/matches_screen.dart';
 import '../../features/matches/chat_screen.dart';
 import '../../features/profile/profile_screen.dart';
+import '../../features/profile/edit_profile_screen.dart';
+import '../../features/profile/verification_screen.dart';
 import '../../shared/models/profile_model.dart';
 
 /// Listens to Supabase auth changes and triggers router refresh.
@@ -87,6 +89,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile',
         builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/profile/edit',
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: '/profile/verify',
+        builder: (context, state) => const VerificationScreen(),
       ),
     ],
   );

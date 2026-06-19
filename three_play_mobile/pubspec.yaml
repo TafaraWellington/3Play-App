@@ -42,6 +42,8 @@ dependencies:
   json_annotation: ^4.11.0
   flutter_card_swiper: ^7.2.0
   supabase_flutter: ^2.6.0
+  image_picker: ^1.1.2
+
 
 dev_dependencies:
   flutter_test:

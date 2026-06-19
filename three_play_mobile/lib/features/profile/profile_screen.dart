@@ -18,128 +18,269 @@ class ProfileScreen extends ConsumerWidget {
     final profileAsync = ref.watch(myProfileProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Profile')),
+      backgroundColor: AppColors.background,
       body: profileAsync.when(
         data: (profile) => _buildContent(context, ref, profile),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => const Center(child: Text('Could not load profile.')),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.white,
+        selectedItemColor: AppColors.primary,
+        unselectedItemColor: AppColors.muted,
+        currentIndex: 2,
+        type: BottomNavigationBarType.fixed,
+        onTap: (index) {
+          if (index == 0) context.go('/discover');
+          if (index == 1) context.push('/matches');
+        },
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.compass_calibration_outlined), label: 'Discover'),
+          BottomNavigationBarItem(icon: Icon(Icons.favorite_border), label: 'Matches'),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Profile'),
+        ],
       ),
     );
   }
 
   Widget _buildContent(
       BuildContext context, WidgetRef ref, ProfileModel? profile) {
-    final email = supabase.auth.currentUser?.email ?? '';
     final hasPhoto = profile?.photos?.isNotEmpty ?? false;
+    final photoUrl = hasPhoto ? profile!.photos![0] : null;
+    final displayName = profile?.displayName ?? "User";
+    final age = profile?.age ?? 40;
+    final roleSymbol = profile?.role == 'COUPLE' ? 'C' : 'M';
+    final location = profile?.location ?? "Midrand";
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          const SizedBox(height: 16),
-          // Avatar
+          // 1. Gradient Header Background
           Stack(
-            alignment: Alignment.bottomRight,
             children: [
-              CircleAvatar(
-                radius: 56,
-                backgroundColor: AppColors.surface,
-                backgroundImage:
-                    hasPhoto ? NetworkImage(profile!.photos![0]) : null,
-                child: !hasPhoto
-                    ? const Icon(Icons.person, size: 56, color: Colors.white54)
-                    : null,
-              ),
               Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.background, width: 2),
+                height: 180,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFFFCE7F3), Color(0xFFFDF2F8), Colors.white],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
                 ),
-                child: const Icon(Icons.edit, size: 16, color: Colors.white),
+              ),
+
+              // Title and Subscribe button
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Me',
+                        style: TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      ElevatedButton.icon(
+                        onPressed: () {},
+                        icon: const Icon(Icons.workspace_premium, color: Colors.white, size: 18),
+                        label: const Text('Subscribe'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          minimumSize: Size.zero,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          elevation: 4,
+                        ).copyWith(
+                          backgroundColor: WidgetStateProperty.all(AppColors.primary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          // Name
-          Text(
-            profile?.displayName ?? 'Complete your profile',
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            email,
-            style: const TextStyle(color: Colors.white54, fontSize: 14),
-          ),
-          const SizedBox(height: 24),
-          // Info cards
-          _InfoRow(Icons.location_on_outlined, profile?.location ?? '—'),
-          _InfoRow(Icons.people_outline,
-              profile?.role == 'COUPLE' ? 'Couple' : 'Single'),
-          if (profile?.lookingFor != null)
-            _InfoRow(Icons.favorite_outline, profile!.lookingFor!),
-          if (profile?.bio != null && profile!.bio!.isNotEmpty)
-            Container(
-              margin: const EdgeInsets.only(top: 16),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+
+          // 2. Profile Details (Avatar and text overlapping header)
+          Transform.translate(
+            offset: const Offset(0, -40),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Text('About me',
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold, color: Colors.white70)),
-                  const SizedBox(height: 8),
-                  Text(profile.bio!,
-                      style: const TextStyle(color: Colors.white)),
+                  Container(
+                    width: 96,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 4),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        )
+                      ],
+                      image: photoUrl != null
+                          ? DecorationImage(image: NetworkImage(photoUrl), fit: BoxFit.cover)
+                          : null,
+                      color: AppColors.surfaceLight,
+                    ),
+                    child: photoUrl == null
+                        ? const Icon(Icons.person, size: 48, color: Colors.black26)
+                        : null,
+                  ),
+                  const SizedBox(width: 16),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          displayName,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.foreground,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '$age | $roleSymbol | $location',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: AppColors.muted,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
-          const SizedBox(height: 32),
-          ElevatedButton.icon(
-            icon: const Icon(Icons.edit),
-            label: const Text('Edit Profile'),
-            onPressed: () {},
           ),
-          const SizedBox(height: 12),
-          TextButton(
-            onPressed: () async {
-              await supabase.auth.signOut();
-              if (context.mounted) context.go('/');
-            },
-            child: const Text('Log Out',
-                style: TextStyle(color: Colors.red, fontSize: 15)),
+
+          // 3. Action Buttons (Edit Profile and Settings side-by-side)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => context.push('/profile/edit'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                    ),
+                    child: const Text('Edit profile'),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {},
+                    icon: const Icon(Icons.settings_outlined, color: AppColors.muted),
+                    label: const Text('Settings'),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: Colors.grey.shade300),
+                      foregroundColor: AppColors.foreground,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // 4. Options Menu List as White rounded cards
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+            child: Column(
+              children: [
+                _buildOptionCard(
+                  icon: Icons.verified_user_outlined,
+                  title: 'Verify Account',
+                  onTap: () => context.push('/profile/verify'),
+                ),
+                _buildOptionCard(
+                  icon: Icons.remove_red_eye_outlined,
+                  title: 'Who Viewed Me',
+                  onTap: () {},
+                ),
+                _buildOptionCard(
+                  icon: Icons.favorite_border_outlined,
+                  title: 'Who Likes Me',
+                  onTap: () {},
+                ),
+                _buildOptionCard(
+                  icon: Icons.book_online_outlined,
+                  title: 'My Likes',
+                  onTap: () {},
+                ),
+
+                const SizedBox(height: 24),
+                // Log Out Button
+                TextButton(
+                  onPressed: () async {
+                    await supabase.auth.signOut();
+                    if (context.mounted) context.go('/');
+                  },
+                  child: const Text(
+                    'Log Out',
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
-}
 
-class _InfoRow extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  const _InfoRow(this.icon, this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+  Widget _buildOptionCard({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return Card(
+      color: Colors.white,
+      elevation: 0.5,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: AppColors.primary),
-          const SizedBox(width: 12),
-          Text(text, style: const TextStyle(fontSize: 15)),
-        ],
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        onTap: onTap,
+        leading: Icon(icon, color: AppColors.foreground),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: AppColors.foreground,
+            fontWeight: FontWeight.bold,
+            fontSize: 15,
+          ),
+        ),
+        trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
       ),
     );
   }

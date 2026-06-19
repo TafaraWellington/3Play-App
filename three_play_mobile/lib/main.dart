@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
 import 'core/config.dart';
+import 'core/theme/app_colors.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +32,7 @@ class ThreePlayApp extends ConsumerWidget {
     return MaterialApp.router(
       title: '3play',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.lightTheme,
       routerConfig: router,
     );
   }
@@ -47,7 +48,7 @@ class WelcomeScreen extends StatelessWidget {
         width: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF050505), Color(0xFF121212)],
+            colors: [Color(0xFFFFFFFF), Color(0xFFF9FAFB)],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -59,13 +60,28 @@ class WelcomeScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Spacer(),
-                const Text(
-                  '3play',
-                  style: TextStyle(
-                    fontSize: 48,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: -2,
-                    color: Colors.white,
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '3',
+                        style: TextStyle(
+                          fontSize: 54,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -2,
+                          color: AppColors.foreground,
+                        ),
+                      ),
+                      TextSpan(
+                        text: 'play',
+                        style: TextStyle(
+                          fontSize: 54,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -2,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -73,7 +89,8 @@ class WelcomeScreen extends StatelessWidget {
                   'Experience love without boundaries.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Colors.white70,
+                        color: AppColors.muted,
+                        fontWeight: FontWeight.w500,
                       ),
                 ),
                 const Spacer(),
@@ -81,6 +98,14 @@ class WelcomeScreen extends StatelessWidget {
                   onPressed: () {
                     context.push('/onboarding');
                   },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(double.infinity, 56),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                  ),
                   child: const Text('Apply for Membership'),
                 ),
                 const SizedBox(height: 16),
@@ -88,9 +113,13 @@ class WelcomeScreen extends StatelessWidget {
                   onPressed: () {
                     context.push('/login');
                   },
-                  child: const Text(
+                  child: Text(
                     'Log In',
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 32),
