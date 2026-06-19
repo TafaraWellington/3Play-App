@@ -43,6 +43,7 @@ dependencies:
   flutter_card_swiper: ^7.2.0
   supabase_flutter: ^2.6.0
   image_picker: ^1.1.2
+  url_launcher: ^6.3.2
 
 
 dev_dependencies:

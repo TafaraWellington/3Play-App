@@ -5,6 +5,7 @@ import '../../../core/supabase_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/models/profile_model.dart';
 import 'profile_service.dart';
+import '../subscription/subscription_screen.dart';
 
 final myProfileProvider = FutureProvider<ProfileModel?>((ref) async {
   return ref.read(profileServiceProvider).getMyProfile();
@@ -86,7 +87,14 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                       ),
                       ElevatedButton.icon(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const SubscriptionScreen(),
+                            ),
+                          );
+                        },
                         icon: const Icon(Icons.workspace_premium, color: Colors.white, size: 18),
                         label: const Text('Subscribe'),
                         style: ElevatedButton.styleFrom(
